@@ -17,6 +17,8 @@ User = get_user_model()
 def support_requests_report(request):
     today = timezone.now()
     
+    
+    
     # Total requests
     total_requests = SupportRequest.objects.count()
     
@@ -86,6 +88,9 @@ def support_requests_report(request):
     request_types = SupportRequest.objects.values_list('type_of_need', flat=True)
     most_common_types = Counter(request_types).most_common(5)
     
+    current_month_name = today.strftime("%B")
+    current_year = today.year
+    
     context = {
         'total_requests': total_requests,
         'week_counts': week_counts,
@@ -101,7 +106,10 @@ def support_requests_report(request):
         'accepted_count': accepted_count,
         'declined_count': declined_count,
         'acceptance_rate': acceptance_rate,
-        'most_common_types': most_common_types,
+        'most_common_types': most_common_types, 
+        
+        'current_month_name': current_month_name,
+        'current_year': current_year,
     }
 
     return render(request, 'reports/dashboard.html', context)  

@@ -22,12 +22,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-57swf1)_%kl9@ptsvw0!u01*)j4@#u1axh-40l(j885(%41i!x'
+# SECRET_KEY = 'django-insecure-57swf1)_%kl9@ptsvw0!u01*)j4@#u1axh-40l(j885(%41i!x'
+
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-57swf1)_%kl9@ptsvw0!u01*)j4@#u1axh-40l(j885(%41i!x')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = []
+# ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.environ.get(
+    'ALLOWED_HOSTS',
+    'localhost,127.0.0.1'
+).split(',')
 
 
 # Application definition
@@ -130,7 +136,11 @@ STATIC_URL = 'static/'
 
 
 AUTH_USER_MODEL = "accounts.User"
-CORS_ALLOW_ALL_ORIGINS = True
+# CORS_ALLOW_ALL_ORIGINS = True
+
+CORS_ALLOWED_ORIGINS = [
+    "https://egertech-finalyr-ku47.vercel.app",
+]
 
 
 REST_FRAMEWORK = {

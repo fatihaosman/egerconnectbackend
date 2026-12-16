@@ -4,6 +4,9 @@ from django.contrib.auth import authenticate
 import re
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
+from django.db.models import Q
+from rest_framework import serializers
+
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)  #writeonly-password will never be  included in response for security reasons
@@ -18,15 +21,32 @@ class RegisterSerializer(serializers.ModelSerializer):
             "phone_number",
             "password",
         ]
+
+    def validate(self, data):
+        email = data.get("email")
+        phone = data.get("phone_number")
+        reg = data.get("registration_number")
+
+        existing_user = User.objects.filter(
+            Q(email=email) |
+            Q(phone_number=phone) |
+            Q(registration_number=reg)
+        ).first()
+
+        if existing_user:
+            raise serializers.ValidationError({
+                "detail": "An account already exists with these details.",
+                "action": "login_suggested"
+            })
+
+        return data
     #  Email validation to ensure it follows the format
     def validate_email(self, value):
         pattern = r"^[A-Z]+\.\d+@student\.egerton\.ac\.ke$"
         if not re.match(pattern, value):
-            raise serializers.ValidationError(
-                "Email must follow the format: LASTNAME.######@student.egerton.ac.ke"
-            )
-        if User.objects.filter(email=value).exists():
-          raise serializers.ValidationError("Email already registered.")
+          raise serializers.ValidationError(
+            "Email must follow the format: LASTNAME.######@student.egerton.ac.ke"
+        )
         return value
     
     # Validates that the password is at least 8 characters long and contains uppercase, lowercase, and a number
@@ -54,15 +74,12 @@ class RegisterSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 "Phone number must start with 07 and be 10 digits."
             )
-        if User.objects.filter(phone_number=value).exists():
-         raise serializers.ValidationError("Phone number already exists.")
         return value
     
     
     def validate_registration_number(self, value):
-        if User.objects.filter(registration_number=value).exists():
-            raise serializers.ValidationError("Registration number already exists.")
-
+        if not value:
+            raise serializers.ValidationError("Registration number is required.")
         return value
         
     #  #  General validation (duplicate email)
